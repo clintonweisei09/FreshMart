@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartShop POS</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23059669'/%3E%3Cpath d='M18 22h28l-3 22H21L18 22zm6-4a8 8 0 0 1 16 0' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <meta name="description" content="Supermarket Point of Sale & Retail Management System">
+    <meta property="og:title" content="SmartShop POS">
+    <meta property="og:description" content="Supermarket Point of Sale & Retail Management System">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="keywords" content="POS, Supermarket, Retail, React, Tailwind">
+    <link rel="manifest" href="./manifest.json" />
+    <meta name="theme-color" content="#064e3b" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="FreshMart" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+
+    <!-- Preconnect Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=VT323&family=Share+Tech+Mono&family=Libre+Barcode+39&family=Great+Vibes&display=swap" rel="stylesheet">
+
+    <!-- Stylesheets & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/lucide-static@0.516.0/font/lucide.css" rel="stylesheet">
+
+    <!-- Tailwind Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        if (window.tailwind) {
+            window.tailwind.config = { darkMode: 'class' };
+        }
+    </script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
+
+    <!-- React 18 & ReactDOM (with unpkg fallback if jsDelivr is blocked/slow) -->
+    <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+    <script>if (!window.React) { document.write('<script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"><\/script>'); }</script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+    <script>if (!window.ReactDOM) { document.write('<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"><\/script>'); }</script>
+
+    <!-- HTML5 Camera Barcode & QR Scanner Engine -->
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+    <script>
+        // Save Chart constructor to window to avoid React conflicts
+        window.ChartJS = window.Chart || null;
+    </script>
+
+    <style>
+        :root {
+            --primary-color: #059669; /* Emerald 600 */
+            --primary-hover: #047857; /* Emerald 700 */
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --sidebar-width: 295px;
+            --receipt-width: 255px;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .font-checkout {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        }
+        .font-checkout-mono {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(167, 243, 208, 0.5), 0 2px 4px -2px rgba(167, 243, 208, 0.5);
+        }
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+        .btn-secondary {
+            background-color: #ffffff;
+            border: 1px solid #d1d5db;
+            color: #374151;
+        }
+        .btn-secondary:hover {
+            background-color: #f9fafb;
+        }
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 0.75rem;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            transition: box-shadow 0.2s ease;
+        }
+        .card:hover {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+
+        .receipt-pattern {
+            background-color: #f8fafc;
+        }
+
+        /* Digital Receipt Styles */
+        .digital-receipt-bg {
+            background-color: #f0fdf4;
+            border: 1px solid #d1fae5;
+        }
+        .font-digital {
+            font-family: 'Share Tech Mono', monospace;
+        }
+        
+        .font-barcode {
+            font-family: 'Libre Barcode 39', cursive;
+            font-size: 48px;
+        }
+
+        .font-signature {
+            font-family: 'Great Vibes', cursive;
+        }
+        
+        .zigzag-bottom {
+            border-bottom: 2px dashed #cbd5e1;
+            height: 6px;
+            width: 100%;
+        }
+
+        /* Header Pattern */
+        .header-pattern {
+            background-color: #059669;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23047857' fill-opacity='0.2'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        
+        @keyframes cartItemIn {
+            from { transform: translateY(-6px); opacity: 0.5; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes cartItemOut {
+            from { transform: translateX(0) scale(1); opacity: 1; }
+            to { transform: translateX(18px) scale(0.97); opacity: 0; }
+        }
+
+        .animate-cart-item {
+            animation: cartItemIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animate-cart-item-out {
+            animation: cartItemOut 0.16s cubic-bezier(0.4, 0, 1, 1) forwards;
+            pointer-events: none;
+        }
+
+        @keyframes cashDrawerBackdropIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes cashDrawerBackdropOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+        @keyframes cashDrawerSlideOut {
+            0% {
+                opacity: 0;
+                transform: perspective(1200px) translate3d(0, -108%, -30px) rotateX(14deg) scale(0.9);
+            }
+            48% {
+                opacity: 1;
+                transform: perspective(1200px) translate3d(0, 16px, 0) rotateX(-2deg) scale(1.016);
+            }
+            74% {
+                opacity: 1;
+                transform: perspective(1200px) translate3d(0, -5px, 0) rotateX(0.8deg) scale(0.995);
+            }
+            90% {
+                opacity: 1;
+                transform: perspective(1200px) translate3d(0, 2px, 0) rotateX(-0.2deg) scale(1.002);
+            }
+            100% {
+                opacity: 1;
+                transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+            }
+        }
+        @keyframes cashDrawerSlideIn {
+            0% {
+                opacity: 1;
+                transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+            }
+            20% {
+                opacity: 1;
+                transform: perspective(1200px) translate3d(0, 8px, 0) rotateX(-1deg) scale(1.006);
+            }
+            100% {
+                opacity: 0;
+                transform: perspective(1200px) translate3d(0, -105%, -30px) rotateX(14deg) scale(0.88);
+            }
+        }
+        @keyframes cashDrawerLatchKick {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            30% { transform: translate3d(0, 16px, 0) scale(1.014); }
+            65% { transform: translate3d(0, -4px, 0) scale(0.996); }
+            100% { transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes drawerCompartmentPop {
+            0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.94); }
+            65% { opacity: 1; transform: translate3d(0, -2px, 0) scale(1.012); }
+            100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes billSpringPop {
+            0% { transform: translate3d(0, 0, 0) scale(1); }
+            38% { transform: translate3d(0, -5px, 0) scale(1.045); }
+            100% { transform: translate3d(0, 0, 0) scale(1); }
+        }
+        @keyframes denomDeltaFloat {
+            0% { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.85); }
+            25% { opacity: 1; transform: translate3d(0, 0, 0) scale(1.05); }
+            100% { opacity: 0; transform: translate3d(0, -14px, 0) scale(0.95); }
+        }
+
+        .animate-drawer-backdrop-in {
+            animation: cashDrawerBackdropIn 0.24s ease-out forwards;
+        }
+        .animate-drawer-backdrop-out {
+            animation: cashDrawerBackdropOut 0.34s ease-in forwards;
+        }
+        .animate-drawer-open {
+            transform-origin: top center;
+            animation: cashDrawerSlideOut 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            will-change: transform, opacity;
+        }
+        .animate-drawer-close {
+            transform-origin: top center;
+            animation: cashDrawerSlideIn 0.38s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+            will-change: transform, opacity;
+        }
+        .animate-drawer-kick {
+            animation: cashDrawerLatchKick 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .animate-drawer-slot {
+            animation: drawerCompartmentPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+        }
+        .animate-bill-pop {
+            animation: billSpringPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .animate-denom-delta {
+            animation: denomDeltaFloat 0.65s ease-out forwards;
+        }
+
+        @keyframes dashFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes dashStaggerUp {
+            0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes dashModalIn {
+            0% { opacity: 0; transform: translateY(16px) scale(0.97); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes toastSlideUp {
+            0% { opacity: 0; transform: translateY(24px) scale(0.96); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes countdownShrink {
+            from { transform: scaleX(1); }
+            to { transform: scaleX(0); }
+        }
+        @keyframes barGrowX {
+            from { transform: scaleX(0); }
+            to { transform: scaleX(1); }
+        }
+        .dash-enter {
+            animation: dashFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .dash-card-rise {
+            animation: dashStaggerUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+        }
+        .dash-stagger-1 { animation-delay: 0.03s; }
+        .dash-stagger-2 { animation-delay: 0.07s; }
+        .dash-stagger-3 { animation-delay: 0.11s; }
+        .dash-stagger-4 { animation-delay: 0.15s; }
+        .dash-stagger-5 { animation-delay: 0.19s; }
+        .dash-stagger-6 { animation-delay: 0.23s; }
+        .dash-modal-in {
+            animation: dashModalIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .dash-card-hover {
+            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .dash-card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.14);
+        }
+        .toast-slide-up {
+            animation: toastSlideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .bar-fill-anim {
+            transform-origin: left center;
+            animation: barGrowX 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+        }
+        .countdown-bar-fill {
+            transform-origin: left center;
+            animation-name: countdownShrink;
+            animation-timing-function: linear;
+            animation-fill-mode: forwards;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .animate-cart-item,
+            .animate-cart-item-out,
+            .animate-drawer-backdrop-in,
+            .animate-drawer-backdrop-out,
+            .animate-drawer-open,
+            .animate-drawer-close,
+            .animate-drawer-kick,
+            .animate-drawer-slot,
+            .animate-bill-pop,
+            .animate-denom-delta,
+            .dash-enter,
+            .dash-card-rise,
+            .dash-modal-in,
+            .toast-slide-up,
+            .bar-fill-anim,
+            .countdown-bar-fill {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.04);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.35);
+            border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 0.55);
+        }
+        
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Improved Thermal 80mm & Invoice Print Styles */
+        @page {
+            size: 80mm auto;
+            margin: 2mm;
+        }
+        @media print {
+            body {
+                background: white;
+                height: auto;
+                overflow: visible;
+            }
+            body > * {
+                display: none !important;
+            }
+            #print-area {
+                display: block !important;
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: auto;
+                margin: 0;
+                padding: 0;
+            }
+            #print-area .thermal-receipt-sheet {
+                width: 76mm !important;
+                max-width: 80mm !important;
+                margin: 0 auto !important;
+            }
+            #print-area .a4-invoice-sheet {
+                width: 100% !important;
+                max-width: 210mm !important;
+                height: auto !important;
+                overflow: visible !important;
+                border-radius: 0 !important;
+                margin: 0 auto !important;
+                box-shadow: none !important;
+                border: 1px solid #6ee7b7 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #print-area .a4-invoice-sheet > div {
+                border-radius: 0 !important;
+            }
+            #print-area .a4-invoice-sheet * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            #print-area .a4-invoice-sheet tr,
+            #print-area .a4-invoice-sheet .rounded-xl {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+            #print-area * {
+                visibility: visible;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+
+        /* Dark Mode Surface & Contrast System (excludes print area & colored CTAs) */
+        html.dark {
+            color-scheme: dark;
+        }
+        html.dark body {
+            background-color: #020617;
+            color: #f1f5f9;
+        }
+        html.dark .bg-slate-100,
+        html.dark .bg-slate-100\/90,
+        html.dark .bg-slate-100\/80 {
+            background-color: #0b1120 !important;
+        }
+        html.dark .bg-slate-50,
+        html.dark .bg-slate-50\/90,
+        html.dark .bg-slate-50\/70,
+        html.dark .bg-slate-50\/60,
+        html.dark .bg-slate-50\/50 {
+            background-color: #0f172a !important;
+        }
+        html.dark .bg-white,
+        html.dark .bg-white\/95 {
+            background-color: #111827 !important;
+        }
+        html.dark .bg-slate-200,
+        html.dark .bg-slate-200\/80,
+        html.dark .bg-slate-200\/70 {
+            background-color: #1e293b !important;
+        }
+        html.dark .border-slate-200,
+        html.dark .border-slate-200\/80,
+        html.dark .border-slate-100,
+        html.dark .border-gray-200,
+        html.dark .border-gray-100,
+        html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+        html.dark .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+            border-color: #1f2937 !important;
+        }
+        html.dark .border-slate-300,
+        html.dark .border-gray-300 {
+            border-color: #334155 !important;
+        }
+        html.dark .text-slate-900,
+        html.dark .text-gray-900 {
+            color: #f8fafc !important;
+        }
+        html.dark .text-slate-800,
+        html.dark .text-gray-800 {
+            color: #e2e8f0 !important;
+        }
+        html.dark .text-slate-700,
+        html.dark .text-gray-700 {
+            color: #cbd5e1 !important;
+        }
+        html.dark .text-slate-600,
+        html.dark .text-gray-600 {
+            color: #94a3b8 !important;
+        }
+        html.dark .text-slate-500,
+        html.dark .text-gray-500 {
+            color: #94a3b8 !important;
+        }
+        html.dark input,
+        html.dark select,
+        html.dark textarea {
+            background-color: #0f172a !important;
+            color: #f1f5f9 !important;
+            border-color: #334155 !important;
+        }
+        html.dark input::placeholder,
+        html.dark textarea::placeholder {
+            color: #64748b !important;
+        }
+        html.dark tr:hover {
+            background-color: rgba(30, 41, 59, 0.55) !important;
+        }
+        html.dark .thermal-receipt-sheet,
+        html.dark .thermal-receipt-sheet * {
+            background-color: #ffffff !important;
+            color: #000000 !important;
+        }
+        html.dark .a4-invoice-sheet {
+            color-scheme: light !important;
+        }
+        html.dark .bg-emerald-50,
+        html.dark .bg-emerald-50\/70,
+        html.dark .bg-emerald-50\/60 {
+            background-color: rgba(6, 78, 59, 0.35) !important;
+        }
+        html.dark .bg-sky-50,
+        html.dark .bg-sky-50\/70,
+        html.dark .bg-sky-50\/60 {
+            background-color: rgba(12, 74, 110, 0.35) !important;
+        }
+        html.dark .bg-amber-50,
+        html.dark .bg-amber-50\/70,
+        html.dark .bg-amber-50\/40 {
+            background-color: rgba(120, 53, 15, 0.32) !important;
+        }
+        html.dark .bg-rose-50,
+        html.dark .bg-rose-50\/70,
+        html.dark .bg-rose-50\/60 {
+            background-color: rgba(136, 19, 55, 0.32) !important;
+        }
+        html.dark .bg-indigo-50,
+        html.dark .bg-indigo-50\/70 {
+            background-color: rgba(49, 46, 129, 0.35) !important;
+        }
+        html.dark .text-emerald-900,
+        html.dark .text-emerald-800 {
+            color: #a7f3d0 !important;
+        }
+        html.dark .text-sky-900 {
+            color: #bae6fd !important;
+        }
+        html.dark .text-amber-900,
+        html.dark .text-amber-800 {
+            color: #fde68a !important;
+        }
+        html.dark .text-rose-900,
+        html.dark .text-rose-800 {
+            color: #fecdd3 !important;
+        }
+        html.dark .text-indigo-900,
+        html.dark .text-indigo-800 {
+            color: #c7d2fe !important;
+        }
+        html.dark .bg-orange-50 {
+            background-color: rgba(124, 45, 18, 0.35) !important;
+        }
+        html.dark .bg-teal-50 {
+            background-color: rgba(19, 78, 74, 0.35) !important;
+        }
+        html.dark .text-orange-900,
+        html.dark .text-orange-800 {
+            color: #fed7aa !important;
+        }
+        html.dark .text-teal-900,
+        html.dark .text-teal-800,
+        html.dark .text-teal-700 {
+            color: #99f6e4 !important;
+        }
+        html.dark .border-emerald-200,
+        html.dark .border-indigo-200,
+        html.dark .border-rose-200,
+        html.dark .border-amber-200,
+        html.dark .border-orange-200,
+        html.dark .border-sky-200,
+        html.dark .border-teal-200 {
+            border-color: rgba(148, 163, 184, 0.28) !important;
+        }
+        html.dark .bg-slate-200\/80 {
+            background-color: #1e293b !important;
+        }
+        /* Tighter high-density back-office tables */
+        table.pos-dense th {
+            padding-top: 0.45rem !important;
+            padding-bottom: 0.45rem !important;
+            font-size: 10px !important;
+        }
+        table.pos-dense td {
+            padding-top: 0.4rem !important;
+            padding-bottom: 0.4rem !important;
+            font-size: 11.5px !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="root">
+        <!-- Minimal Loading State while scripts bootstrap -->
+        <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #064e3b; color: white; font-family: 'Inter', sans-serif;">
+            <div style="text-align: center;">
+                <div style="display: inline-block; width: 44px; height: 44px; border: 3px solid rgba(255,255,255,0.3); border-top-color: #34d399; border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
+                <h2 style="margin-top: 16px; font-weight: 700; font-size: 18px; letter-spacing: 0.05em;">SMARTSHOP POS</h2>
+                <p style="margin-top: 4px; font-size: 13px; color: #a7f3d0;">Loading supermarket workstation...</p>
+            </div>
+        </div>
+        <style>
+            @keyframes spin { to { transform: rotate(360deg); } }
+        </style>
+    </div>
+    
+    <!-- Dedicated Print Area outside React Root -->
+    <div id="print-area"></div>
+
+    <!-- SmartShop Application Script -->
+    <script>
+        (function () {
+            window.__SMARTSHOP_BOOTED = false;
+            var showBootError = function (msg) {
+                if (window.__SMARTSHOP_BOOTED) return;
+                var root = document.getElementById('root');
+                if (!root) return;
+                var safeMsg = String(msg || 'An unexpected startup error occurred.').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                root.innerHTML =
+                    '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#064e3b;color:#fff;font-family:Inter,system-ui,sans-serif;padding:24px;">' +
+                    '<div style="max-width:460px;width:100%;background:#0f172a;border:1px solid #34d399;border-radius:16px;padding:24px;text-align:center;">' +
+                    '<h2 style="margin:0 0 8px;font-size:18px;font-weight:800;color:#6ee7b7;">Unable to Finish Loading</h2>' +
+                    '<p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:#cbd5e1;">' + safeMsg + '</p>' +
+                    '<button type="button" onclick="(function(){if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}if(window.caches){caches.keys().then(function(ks){ks.forEach(function(k){caches.delete(k);});});}setTimeout(function(){location.reload();},150);})()" ' +
+                    'style="background:#ea580c;color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:13px;font-weight:700;cursor:pointer;">Clear Cache &amp; Reload</button>' +
+                    '</div></div>';
+            };
+            window.addEventListener('error', function (e) {
+                if (!window.__SMARTSHOP_BOOTED) {
+                    var detail = (e && e.message) ? e.message : 'Script failed to load.';
+                    showBootError(detail);
+                }
+            });
+            window.__showBootError = showBootError;
+            setTimeout(function () {
+                var root = document.getElementById('root');
+                if (!window.__SMARTSHOP_BOOTED && root && root.textContent && root.textContent.indexOf('Loading supermarket workstation') !== -1) {
+                    if (!window.React || !window.ReactDOM) {
+                        showBootError('React could not be loaded from the CDN. Check your internet connection or firewall, then reload.');
+                    } else {
+                        showBootError('The application bundle (smartshop.bundle.js) did not finish starting. Clear cache and reload to fetch the latest version.');
+                    }
+                }
+            }, 12000);
+        })();
+    </script>
+    <script>
+        (function () {
+            var loadScript = function (src, onFail) {
+                var s = document.createElement('script');
+                s.src = src;
+                s.async = false;
+                s.onerror = onFail;
+                document.body.appendChild(s);
+            };
+            loadScript('./smartshop.bundle.js?v=3', function () {
+                loadScript('./public/smartshop.bundle.js?v=3', function () {
+                    if (window.__showBootError) {
+                        var isGhPages = /github\.io$/i.test(window.location.hostname || '');
+                        window.__showBootError(
+                            isGhPages
+                                ? 'Could not load smartshop.bundle.js on GitHub Pages. GitHub Pages is static-only; deploy this app on Render.com using render.yaml for the full POS server, SQLite database, and M-Pesa APIs.'
+                                : 'Could not load smartshop.bundle.js. Make sure you are serving the built app (dist/ or Render server) rather than raw source files.'
+                        );
+                    }
+                });
+            });
+        })();
+    </script>
+    <script>
+        if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+            window.addEventListener('load', function () {
+                var isGhPages = /github\.io$/i.test(window.location.hostname || '');
+                if (!isGhPages) {
+                    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(function () {});
+                } else {
+                    navigator.serviceWorker.getRegistrations().then(function (rs) {
+                        rs.forEach(function (r) { r.unregister(); });
+                    }).catch(function () {});
+                }
+            });
+        }
+    </script>
+</body>
+</html>

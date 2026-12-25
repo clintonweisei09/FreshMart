@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: freshmart-pos
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: RECEIPT_SIGNING_SECRET
+        generateValue: true
+      - key: MPESA_SHORTCODE
+        value: "1404688"
+      - key: MPESA_STORE_NUMBER
+        sync: false
+      - key: MPESA_TILL_NUMBER
+        sync: false
+      - key: MPESA_MERCHANT_NAME
+        sync: false
+      - key: MPESA_CONSUMER_KEY
+        sync: false
+      - key: MPESA_CONSUMER_SECRET
+        sync: false
+      - key: MPESA_PASSKEY
+        sync: false
+      - key: ETIMS_VSCU_URL
+        sync: false
+      - key: ETIMS_CMC_KEY
+        sync: false
+      - key: DATA_DIR
+        sync: false

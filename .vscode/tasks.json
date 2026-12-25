@@ -1,0 +1,20 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Start FreshMart SmartShop",
+			"type": "shell",
+			"command": "npx",
+			"args": [
+				"-y",
+				"-p",
+				"node@22.14.0",
+				"-c",
+				"npm run dev"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}
