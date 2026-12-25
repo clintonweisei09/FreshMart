@@ -618,6 +618,22 @@
     <!-- Dedicated Print Area outside React Root -->
     <div id="print-area"></div>
 
+    <aside
+        id="github-pages-auth-warning"
+        hidden
+        role="alert"
+        style="position: fixed; z-index: 9999; inset: 0 0 auto; padding: 12px 16px; background: #7c2d12; color: #fff7ed; text-align: center; font: 600 13px/1.5 Inter, system-ui, sans-serif; box-shadow: 0 2px 12px rgba(0,0,0,.35);"
+    >
+        GitHub Pages is static and cannot run FreshMart’s authentication API. Fingerprint login also requires the app’s own HTTPS domain.
+        Deploy with the <a href="https://github.com/clintonweisei09/FreshMart#deploying-to-rendercom" style="color: #fff; text-decoration: underline;">Render instructions</a>,
+        then open the Render app URL.
+    </aside>
+    <script>
+        if (/(^|\.)github\.io$/i.test(window.location.hostname)) {
+            document.getElementById('github-pages-auth-warning').hidden = false;
+        }
+    </script>
+
     <!-- SmartShop Application Script -->
     <script>
         (function () {

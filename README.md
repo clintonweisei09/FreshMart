@@ -120,6 +120,8 @@ See `.env.example` for the full list:
 
 ## Deploying to Render.com
 
+GitHub Pages cannot run the Express/SQLite backend required for staff authentication, and its shared `github.io` domain cannot be used for device-bound fingerprint credentials. Do not use the GitHub Pages URL to sign in. Deploy the Blueprint below and use the resulting Render service URL on the phone and workstation.
+
 1. Push this repository to **GitHub**.
 2. Go to [render.com](https://render.com) → **New → Blueprint** and select your repository.
 3. Render automatically reads `render.yaml` (`npm install && npm run build`, `npm start`, health check `/api/health`).
